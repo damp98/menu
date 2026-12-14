@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Selección de menú</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#17243b;font:16px system-ui,-apple-system,sans-serif}main{max-width:620px;margin:32px auto;padding:0 16px 32px}header{background:#152d4c;color:white;border-radius:18px;padding:25px;margin-bottom:16px}h1{font-size:29px;margin:0 0 8px}p{line-height:1.5;margin:0 0 10px}header p{color:#dce6f3;margin:0}fieldset,.panel{background:white;border:1px solid #dce3eb;border-radius:14px;margin:0 0 14px;padding:18px;min-width:0}legend{float:left;width:100%;font-size:18px;font-weight:750;margin:0 0 12px}legend+*{clear:both}.option{display:flex;align-items:center;gap:10px;border:1px solid #e0e6ee;border-radius:9px;padding:12px;margin:7px 0;cursor:pointer}.option:has(input:checked){border-color:#2468b1;background:#eff6ff}input[type=radio]{accent-color:#2468b1;width:19px;height:19px;flex-shrink:0;margin:0}input[type=text]{width:100%;border:1px solid #b9c7d8;border-radius:9px;padding:13px;font:inherit;margin-top:8px}button{width:100%;border:0;border-radius:11px;padding:15px;background:#205b9b;color:white;font:inherit;font-weight:750;cursor:pointer}small{display:block;color:#516178;line-height:1.5;margin-top:12px}#status{margin-top:12px;color:#173c66;white-space:pre-wrap}a{color:#205b9b}button:focus-visible,input:focus-visible{outline:3px solid #82b8ff;outline-offset:3px}
+</style></head><body><main><header><h1>Selección de menú</h1><p>Ingresa tu nombre y elige una opción de cada categoría.</p></header>
+<form id="menu"><div class="panel"><label for="nombre"><strong>Nombre y apellido</strong></label><input id="nombre" name="nombre" type="text" autocomplete="name" maxlength="100" required placeholder="Escribe tu nombre completo"></div><div id="categorias"></div><div class="panel"><button type="submit">Continuar y registrar selección</button><small>El registro se realiza en GitHub. Necesitas iniciar sesión y pulsar «Submit new issue» o «Create» para completar el envío. Tu nombre y tus elecciones serán visibles si el repositorio es público.</small><p id="status" role="status"></p></div></form></main>
+<script>
+// Si la página se publica en un sitio de usuario (usuario.github.io), escribe aquí el repositorio de respuestas: "usuario/repositorio".
+// En GitHub Pages de un proyecto (usuario.github.io/repositorio/) se detecta automáticamente.
+const REPOSITORIO = '';
+const categorias = [
+ ['Entrada',['1/2 fit salad','1/2 caesar salad','1/2 fresh tomato soup']],
+ ['Plato fuerte',['Jordan Steak','Turkey Steak al Grill','McLaren Chicken','Tiger Woods Salad','Ferrari Pasta Bolognesa','Lakers BBQ Sandwich','Veggie Texas Wrap','Cheese Burger']],
+ ['Postre o café',['Jr ice cream sundee','Café']],
+ ['Bebida',['Gaseosa','Jugo','Té','Agua']]
+];
+const contenedor=document.getElementById('categorias');
+for (const [i,[titulo,opciones]] of categorias.entries()){
+ const fieldset=document.createElement('fieldset');const legend=document.createElement('legend');legend.textContent=titulo;fieldset.append(legend);
+ for(const opcion of opciones){const label=document.createElement('label');label.className='option';const input=document.createElement('input');input.type='radio';input.name='categoria'+i;input.value=opcion;input.required=true;label.append(input,document.createTextNode(opcion));fieldset.append(label);}contenedor.append(fieldset);
+}
+function repo(){if(REPOSITORIO)return REPOSITORIO;const host=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);const proyecto=location.pathname.split('/').filter(Boolean)[0];if(host&&proyecto&&proyecto!=='index.html')return host[1]+'/'+proyecto;return '';}
+document.getElementById('menu').addEventListener('submit',e=>{e.preventDefault();const data=new FormData(e.currentTarget);const nombre=String(data.get('nombre')).trim();const status=document.getElementById('status');if(!nombre){status.textContent='Escribe tu nombre completo.';document.getElementById('nombre').focus();return;}const repositorio=repo();if(!repositorio){status.textContent='Falta configurar el repositorio de GitHub en el archivo index.html.';return;}const cuerpo=['## Selección de menú','', 'Nombre: '+nombre,...categorias.map(([titulo],i)=>titulo+': '+data.get('categoria'+i))].join('\n');const url='https://github.com/'+repositorio+'/issues/new?'+new URLSearchParams({title:'Menú: '+nombre,body:cuerpo});status.textContent='Completa el envío en GitHub. La selección aún no está registrada.';location.assign(url);});
+</script></body></html>
